@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus — Automatiza tu flujo de trabajo</title>
+  <meta name="description" content="Nexus conecta tus herramientas, automatiza tareas repetitivas y multiplica la productividad de tu equipo.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwindcss.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['"Space Grotesk"', 'sans-serif'],
+            body: ['"DM Sans"', 'sans-serif'],
+          },
+          colors: {
+            bg: '#08080d',
+            surface: '#101018',
+            card: '#16161f',
+            border: '#25253a',
+            muted: '#7a7a95',
+            fg: '#e8e8f0',
+            accent: '#ff6b35',
+            accentHover: '#ff8555',
+            teal: '#00d4aa',
+            tealDark: '#00a888',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #08080d;
+      --surface: #101018;
+      --card: #16161f;
+      --border: #25253a;
+      --muted: #7a7a95;
+      --fg: #e8e8f0;
+      --accent: #ff6b35;
+      --accent-hover: #ff8555;
+      --teal: #00d4aa;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) var(--bg);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      overflow-x: hidden;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .blob, .hero-glow { animation: none !important; }
+      .logo-track { animation: none !important; }
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.35;
+      animation: blobFloat 12s ease-in-out infinite alternate;
+    }
+    .blob-1 {
+      width: 500px; height: 500px;
+      background: var(--accent);
+      top: -120px; left: -100px;
+      animation-duration: 14s;
+    }
+    .blob-2 {
+      width: 400px; height: 400px;
+      background: var(--teal);
+      top: 50px; right: -80px;
+      animation-duration: 10s;
+      animation-delay: -3s;
+    }
+    .blob-3 {
+      width: 300px; height: 300px;
+      background: #8b5cf6;
+      bottom: -80px; left: 40%;
+      animation-duration: 16s;
+      animation-delay: -6s;
+      opacity: 0.2;
+    }
+
+    @keyframes blobFloat {
+      0%   { transform: translate(0, 0) scale(1); }
+      33%  { transform: translate(30px, -40px) scale(1.05); }
+      66%  { transform: translate(-20px, 20px) scale(0.95); }
+      100% { transform: translate(15px, -15px) scale(1.02); }
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,107,53,0.12) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: glowPulse 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes glowPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+      50%      { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+    }
+
+    .grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+    }
+
+    .nav-glass {
+      background: rgba(8, 8, 13, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(37, 37, 58, 0.5);
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      padding: 14px 32px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      font-family: 'Space Grotesk', sans-serif;
+      transition: background 0.25s, transform 0.2s, box-shadow 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(255, 107, 53, 0.3);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--fg);
+      font-weight: 500;
+      padding: 14px 32px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 1rem;
+      font-family: 'Space Grotesk', sans-serif;
+      transition: border-color 0.25s, background 0.25s, transform 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .btn-secondary:hover {
+      border-color: var(--muted);
+      background: rgba(255,255,255,0.03);
+      transform: translateY(-2px);
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .feature-card:hover {
+      border-color: rgba(255, 107, 53, 0.3);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    }
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      width: 52px; height: 52px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+
+    .step-number {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .pricing-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px;
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+      position: relative;
+    }
+    .pricing-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 50px rgba(0,0,0,0.35);
+    }
+    .pricing-card.featured {
+      border-color: var(--accent);
+      background: linear-gradient(170deg, #1a1520 0%, var(--card) 40%);
+    }
+    .pricing-card.featured::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 20px;
+      background: linear-gradient(170deg, var(--accent), transparent 50%);
+      z-index: -1;
+      opacity: 0.15;
+    }
+    .badge-popular {
+      position: absolute;
+      top: -13px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 4px 18px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .price-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 3rem;
+      font-weight: 700;
+      line-height: 1;
+      transition: opacity 0.2s;
+    }
+    .price-period {
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 0.95rem;
+      color: rgba(232,232,240,0.85);
+    }
+    .check-list li i { color: var(--teal); font-size: 0.85rem; }
+
+    .toggle-track {
+      width: 52px; height: 28px;
+      border-radius: 14px;
+      background: var(--border);
+      cursor: pointer;
+      position: relative;
+      transition: background 0.3s;
+      flex-shrink: 0;
+    }
+    .toggle-track.active { background: var(--accent); }
+    .toggle-thumb {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      position: absolute;
+      top: 3px; left: 3px;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+    .toggle-track.active .toggle-thumb { transform: translateX(24px); }
+
+    .testimonial-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .testimonial-card:hover {
+      border-color: rgba(255,107,53,0.25);
+      transform: translateY(-3px);
+    }
+    .stars { color: #f5a623; font-size: 0.85rem; }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+    }
+    .faq-question {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0;
+      cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 500;
+      font-size: 1.05rem;
+      color: var(--fg);
+      background: none;
+      border: none;
+      width: 100%;
+      text-align: left;
+      transition: color 0.2s;
+    }
+    .faq-question:hover { color: var(--accent); }
+    .faq-question i {
+      transition: transform 0.3s;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .faq-item.open .faq-question i { transform: rotate(180deg); color: var(--accent); }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1), padding 0.3s;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+    .faq-item.open .faq-answer {
+      max-height: 300px;
+      padding-bottom: 20px;
+    }
+
+    .dashboard-mockup {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+      position: relative;
+    }
+    .mockup-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 18px;
+      background: rgba(22, 22, 31, 0.8);
+      border-bottom: 1px solid var(--border);
+    }
+    .mockup-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+    }
+    .mockup-content {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      min-height: 320px;
+    }
+    @media (max-width: 768px) {
+      .mockup-content { grid-template-columns: 1fr; }
+      .mockup-sidebar { display: none; }
+    }
+    .mockup-sidebar {
+      background: rgba(22, 22, 31, 0.5);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+    }
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .sidebar-item.active {
+      background: rgba(255, 107, 53, 0.1);
+      color: var(--accent);
+    }
+    .mockup-main { padding: 24px; }
+    .mini-bar {
+      height: 8px;
+      border-radius: 4px;
+      transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .stat-card-mini {
+      background: rgba(22, 22, 31, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .logo-track {
+      display: flex;
+      gap: 60px;
+      animation: scrollLogos 25s linear infinite;
+    }
+    @keyframes scrollLogos {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .logo-item {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: var(--muted);
+      white-space: nowrap;
+      opacity: 0.5;
+      transition: opacity 0.3s;
+    }
+    .logo-item:hover { opacity: 0.9; }
+
+    .cta-section {
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center bottom, rgba(255,107,53,0.1) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px; right: 30px;
+      background: var(--card);
+      border: 1px solid var(--teal);
+      color: var(--fg);
+      padding: 16px 24px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      z-index: 9999;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+      max-width: calc(100vw - 60px);
+    }
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .mobile-menu {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 8, 13, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mobile-menu.open { transform: translateX(0); }
+    .mobile-menu a {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--fg);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .mobile-menu a:hover { color: var(--accent); }
+
+    #particles-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .text-gradient {
+      background: linear-gradient(135deg, var(--accent) 0%, #ff9a5c 50%, var(--teal) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* Fallback de avatar cuando la imagen no carga */
+    .avatar-fallback {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVEGACION -->
+  <nav class="nav-glass fixed top-0 left-0 right-0 z-50" role="navigation" aria-label="Navegacion principal">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="#hero" class="flex items-center gap-2 no-underline" style="color:var(--fg);" aria-label="Nexus - Inicio">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:var(--accent);">
+          <i class="fa-solid fa-bolt text-white text-sm"></i>
+        </div>
+        <span class="font-heading font-bold text-xl tracking-tight">Nexus</span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#features" class="text-sm font-medium no-underline" style="color:var(--muted); transition:color 0.2s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Funciones</a>
+        <a href="#how-it-works" class="text-sm font-medium no-underline" style="color:var(--muted); transition:color 0.2s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Como funciona</a>
+        <a href="#pricing" class="text-sm font-medium no-underline" style="color:var(--muted); transition:color 0.2s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Precios</a>
+        <a href="#testimonials" class="text-sm font-medium no-underline" style="color:var(--muted); transition:color 0.2s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Opiniones</a>
+        <a href="#faq" class="text-sm font-medium no-underline" style="color:var(--muted); transition:color 0.2s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">FAQ</a>
+      </div>
+
+      <div class="hidden md:flex items-center gap-3">
+        <button class="btn-secondary" style="padding:10px 22px; font-size:0.9rem;" onclick="showToast('Redirigiendo al inicio de sesion...')">Iniciar sesion</button>
+        <button class="btn-primary" style="padding:10px 22px; font-size:0.9rem;" onclick="showToast('Bienvenido! Creando tu cuenta gratuita...')">Prueba gratis</button>
+      </div>
+
+      <button class="md:hidden text-xl" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false" style="color:var(--fg); background:none; border:none; cursor:pointer;">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu" id="mobile-menu" role="dialog" aria-label="Menu de navegacion">
+    <button class="absolute top-6 right-6 text-2xl" id="menu-close" aria-label="Cerrar menu" style="color:var(--fg); background:none; border:none; cursor:pointer;">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <a href="#features" class="mobile-link">Funciones</a>
+    <a href="#how-it-works" class="mobile-link">Como funciona</a>
+    <a href="#pricing" class="mobile-link">Precios</a>
+    <a href="#testimonials" class="mobile-link">Opiniones</a>
+    <a href="#faq" class="mobile-link">FAQ</a>
+    <button class="btn-primary mt-4" onclick="showToast('Bienvenido! Creando tu cuenta gratuita...'); closeMobileMenu();">Prueba gratis</button>
+  </div>
+
+  <!-- HERO -->
+  <header id="hero" class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="grid-bg"></div>
+    <div class="hero-glow"></div>
+    <canvas id="particles-canvas"></canvas>
+
+    <div class="relative z-10 max-w-5xl mx-auto px-6 text-center">
+      <div class="reveal">
+        <span class="section-label inline-block mb-6 px-4 py-2 rounded-full" style="border:1px solid var(--border); background:var(--surface);">
+          Nuevo: Integraciones con IA generativa
+        </span>
+      </div>
+
+      <h1 class="font-heading font-bold text-5xl sm:text-6xl lg:text-7xl leading-tight mb-6 reveal reveal-delay-1">
+        Conecta todo.<br>
+        <span class="text-gradient">Automatiza lo demas.</span>
+      </h1>
+
+      <p class="text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed reveal reveal-delay-2" style="color:var(--muted);">
+        Nexus une tus herramientas en un solo flujo de trabajo inteligente. Elimina tareas repetitivas, reduce errores humanos y enfoca tu equipo en lo que realmente importa.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 reveal reveal-delay-3">
+        <button class="btn-primary text-lg" onclick="showToast('Excelente eleccion! Preparando tu espacio de trabajo...')">
+          Comenzar gratis
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+        <button class="btn-secondary text-lg" onclick="document.getElementById('how-it-works').scrollIntoView({behavior:'smooth'})">
+          <i class="fa-solid fa-play"></i>
+          Ver demo
+        </button>
+      </div>
+
+      <p class="text-sm mt-6 reveal reveal-delay-4" style="color:var(--muted);">Sin tarjeta de credito &middot; Configuracion en 2 minutos &middot; Cancela cuando quieras</p>
+    </div>
+
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 animate-bounce">
+      <i class="fa-solid fa-chevron-down text-lg" style="color:var(--muted);"></i>
+    </div>
+  </header>
+
+  <!-- LOGOS -->
+  <section class="py-16 overflow-hidden" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+    <p class="text-center text-sm mb-10 tracking-wide uppercase font-heading font-medium" style="color:var(--muted);">Equipos que confian en Nexus</p>
+    <div class="relative" aria-hidden="true">
+      <div class="logo-track">
+        <span class="logo-item">Stripe</span>
+        <span class="logo-item">Notion</span>
+        <span class="logo-item">Vercel</span>
+        <span class="logo-item">Linear</span>
+        <span class="logo-item">Figma</span>
+        <span class="logo-item">Slack</span>
+        <span class="logo-item">GitHub</span>
+        <span class="logo-item">Shopify</span>
+        <span class="logo-item">Loom</span>
+        <span class="logo-item">Airtable</span>
+        <span class="logo-item">Stripe</span>
+        <span class="logo-item">Notion</span>
+        <span class="logo-item">Vercel</span>
+        <span class="logo-item">Linear</span>
+        <span class="logo-item">Figma</span>
+        <span class="logo-item">Slack</span>
+        <span class="logo-item">GitHub</span>
+        <span class="logo-item">Shopify</span>
+        <span class="logo-item">Loom</span>
+        <span class="logo-item">Airtable</span>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <!-- FUNCIONES -->
+    <section id="features" class="py-24 lg:py-32">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center mb-16">
+          <span class="section-label reveal">Funciones</span>
+          <h2 class="font-heading font-bold text-3xl sm:text-4xl lg:text-5xl mt-4 mb-5 reveal reveal-delay-1">
+            Todo lo que necesitas,<br>nada que sobre
+          </h2>
+          <p class="text-lg max-w-2xl mx-auto reveal reveal-delay-2" style="color:var(--muted);">
+            Disenamos cada funcionalidad pensando en la productividad real de los equipos modernos.
+          </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="feature-card reveal">
+            <div class="feature-icon" style="background:rgba(255,107,53,0.1); color:var(--accent);">
+              <i class="fa-solid fa-shuffle"></i>
+            </div>
+            <h3 class="font-heading font-semibold text-xl mb-3">Flujos visuales</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted);">Arrastra y conecta nodos para crear automatizaciones complejas sin escribir una sola linea de codigo.</p>
+          </div>
+
+          <div class="feature-card reveal reveal-delay-1">
+            <div class="feature-icon" style="background:rgba(0,212,170,0.1); color:var(--teal);">
+              <i class="fa-solid fa-plug"></i>
+            </div>
+            <h3 class="font-heading font-semibold text-xl mb-3">300+ integraciones</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted);">Conecta con las herramientas que ya usas: CRM, email, bases de datos, redes sociales y mucho mas.</p>
+          </div>
+
+          <div class="feature-card reveal reveal-delay-2">
+            <div class="feature-icon" style="background:rgba(139,92,246,0.1); color:#8b5cf6;">
+              <i class="fa-solid fa-brain"></i>
+            </div>
+            <h3 class="font-heading font-semibold text-xl mb-3">IA integrada</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted);">Clasifica, resume y genera contenido automaticamente con modelos de IA integrados en cada nodo.</p>
+          </div>
+
+          <div class="feature-card reveal">
+            <div class="feature-icon" style="background:rgba(245,166,35,0.1); color:#f5a623;">
+              <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <h3 class="font-heading font-semibold text-xl mb-3">Analiticas en tiempo real</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted);">Monitorea el rendimiento de cada automatizacion con dashboards actualizados al instante.</p>
+          </div>
+
+          <div class="feature-card reveal reveal-delay-1">
+            <div class="feature-icon" style="background:rgba(236,72,153,0.1); color:#ec4899;">
+              <i class="fa-solid fa-users-gear"></i>
+            </div>
+            <h3 class="font-heading font-semibold text-xl mb-3">Colaboracion de equipo</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted);">Espacios compartidos, permisos granulares y historial de versiones para trabajar en equipo sin friccion.</p>
+          </div>
+
+          <div class="feature-card reveal reveal-delay-2">
+            <div class="feature-icon" style="background:rgba(56,189,248,0.1); color:#38bdf8;">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h3 class="font-heading font-semibold text-xl mb-3">Seguridad empresarial</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted);">Encriptacion end-to-end, SSO, SOC 2 Type II y cumplimiento GDPR para proteger tus datos.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMO FUNCIONA -->
+    <section id="how-it-works" class="py-24 lg:py-32 relative" style="background:var(--surface);">
+      <div class="grid-bg" style="opacity:0.5;"></div>
+      <div class="max-w-7xl mx-auto px-6 relative z-10">
+        <div class="text-center mb-20">
+          <span class="section-label reveal">Como funciona</span>
+          <h2 class="font-heading font-bold text-3xl sm:text-4xl lg:text-5xl mt-4 mb-5 reveal reveal-delay-1">
+            Tres pasos. Cero complicaciones.
+          </h2>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-16 items-center">
+          <div class="space-y-10">
+            <div class="flex gap-5 reveal">
+              <div class="step-number" style="background:rgba(255,107,53,0.12); color:var(--accent);">1</div>
+              <div>
+                <h3 class="font-heading font-semibold text-xl mb-2">Conecta tus herramientas</h3>
+                <p class="leading-relaxed" style="color:var(--muted);">Vincula tus apps favoritas con un clic. Autenticacion OAuth segura, sin configuraciones manuales.</p>
+              </div>
+            </div>
+            <div class="flex gap-5 reveal reveal-delay-1">
+              <div class="step-number" style="background:rgba(0,212,170,0.12); color:var(--teal);">2</div>
+              <div>
+                <h3 class="font-heading font-semibold text-xl mb-2">Disena tu flujo</h3>
+                <p class="leading-relaxed" style="color:var(--muted);">Usa el editor visual para definir que pasa cuando, con condiciones, filtros y acciones encadenadas.</p>
+              </div>
+            </div>
+            <div class="flex gap-5 reveal reveal-delay-2">
+              <div class="step-number" style="background:rgba(139,92,246,0.12); color:#8b5cf6;">3</div>
+              <div>
+                <h3 class="font-heading font-semibold text-xl mb-2">Activa y monitorea</h3>
+                <p class="leading-relaxed" style="color:var(--muted);">Publica tu flujo con un boton. Recibe alertas, revisa logs y optimiza basandote en datos reales.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-mockup reveal reveal-delay-2">
+            <div class="mockup-bar">
+              <div class="mockup-dot" style="background:#ff5f57;"></div>
+              <div class="mockup-dot" style="background:#febc2e;"></div>
+              <div class="mockup-dot" style="background:#28c840;"></div>
+              <span class="text-xs ml-3 font-heading" style="color:var(--muted);">Nexus Dashboard</span>
+            </div>
+            <div class="mockup-content">
+              <div class="mockup-sidebar">
+                <div class="sidebar-item active"><i class="fa-solid fa-house text-xs"></i> Panel</div>
+                <div class="sidebar-item"><i class="fa-solid fa-shuffle text-xs"></i> Flujos</div>
+                <div class="sidebar-item"><i class="fa-solid fa-plug text-xs"></i> Integraciones</div>
+                <div class="sidebar-item"><i class="fa-solid fa-chart-bar text-xs"></i> Analiticas</div>
+                <div class="sidebar-item"><i class="fa-solid fa-gear text-xs"></i> Ajustes</div>
+              </div>
+              <div class="mockup-main">
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                  <div class="stat-card-mini">
+                    <p class="text-xs mb-1" style="color:var(--muted);">Flujos activos</p>
+                    <p class="font-heading font-bold text-xl" style="color:var(--teal);">47</p>
+                  </div>
+                  <div class="stat-card-mini">
+                    <p class="text-xs mb-1" style="color:var(--muted);">Tareas este mes</p>
+                    <p class="font-heading font-bold text-xl" style="color:var(--accent);">12.4k</p>
+                  </div>
+                  <div class="stat-card-mini">
+                    <p class="text-xs mb-1" style="color:var(--muted);">Tasa de exito</p>
+                    <p class="font-heading font-bold text-xl" style="color:#f5a623;">99.2%</p>
+                  </div>
+                  <div class="stat-card-mini">
+                    <p class="text-xs mb-1" style="color:var(--muted);">Tiempo ahorrado</p>
+                    <p class="font-heading font-bold text-xl" style="color:#8b5cf6;">84h</p>
+                  </div>
+                </div>
+                <div class="space-y-3">
+                  <div>
+                    <div class="flex justify-between text-xs mb-1"><span style="color:var(--muted);">Email marketing</span><span style="color:var(--teal);">92%</span></div>
+                    <div class="w-full h-2 rounded-full" style="background:var(--border);"><div class="mini-bar" data-width="92" style="width:0%; background:var(--teal);"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs mb-1"><span style="color:var(--muted);">CRM sync</span><span style="color:var(--accent);">78%</span></div>
+                    <div class="w-full h-2 rounded-full" style="background:var(--border);"><div class="mini-bar" data-width="78" style="width:0%; background:var(--accent);"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs mb-1"><span style="color:var(--muted);">Notificaciones</span><span style="color:#8b5cf6;">65%</span></div>
+                    <div class="w-full h-2 rounded-full" style="background:var(--border);"><div class="mini-bar" data-width="65" style="width:0%; background:#8b5cf6;"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRECIOS -->
+    <section id="pricing" class="py-24 lg:py-32">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center mb-16">
+          <span class="section-label reveal">Precios</span>
+          <h2 class="font-heading font-bold text-3xl sm:text-4xl lg:text-5xl mt-4 mb-5 reveal reveal-delay-1">
+            Un plan para cada etapa
+          </h2>
+
+          <div class="flex items-center justify-center gap-4 mt-8 reveal reveal-delay-2">
+            <span class="text-sm font-medium" id="label-monthly" style="color:var(--fg);">Mensual</span>
+            <div class="toggle-track" id="billing-toggle" role="switch" aria-checked="false" aria-label="Cambiar a facturacion anual" tabindex="0">
+              <div class="toggle-thumb"></div>
+            </div>
+            <span class="text-sm font-medium" id="label-annual" style="color:var(--muted);">Anual <span class="text-xs font-semibold ml-1" style="color:var(--teal);">-20%</span></span>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          <div class="pricing-card reveal">
+            <h3 class="font-heading font-semibold text-lg mb-2">Starter</h3>
+            <p class="text-sm mb-6" style="color:var(--muted);">Para freelancers y proyectos personales.</p>
+            <div class="mb-6">
+              <span class="price-value" data-monthly="0" data-annual="0">$0</span>
+              <span class="price-period">/mes</span>
+            </div>
+            <button class="btn-secondary w-full justify-center mb-8" onclick="showToast('Creando tu cuenta Starter...')">Empezar gratis</button>
+            <ul class="check-list space-y-1">
+              <li><i class="fa-solid fa-check"></i> 5 flujos activos</li>
+              <li><i class="fa-solid fa-check"></i> 100 tareas/mes</li>
+              <li><i class="fa-solid fa-check"></i> 20 integraciones</li>
+              <li><i class="fa-solid fa-check"></i> Soporte por email</li>
+              <li><i class="fa-solid fa-check"></i> Analiticas basicas</li>
+            </ul>
+          </div>
+
+          <div class="pricing-card featured reveal reveal-delay-1">
+            <div class="badge-popular">Mas popular</div>
+            <h3 class="font-heading font-semibold text-lg mb-2">Pro</h3>
+            <p class="text-sm mb-6" style="color:var(--muted);">Para equipos en crecimiento.</p>
+            <div class="mb-6">
+              <span class="price-value" data-monthly="29" data-annual="23">$29</span>
+              <span class="price-period">/mes</span>
+            </div>
+            <button class="btn-primary w-full justify-center mb-8" onclick="showToast('Gran eleccion! Configurando tu plan Pro...')">Prueba Pro 14 dias</button>
+            <ul class="check-list space-y-1">
+              <li><i class="fa-solid fa-check"></i> Flujos ilimitados</li>
+              <li><i class="fa-solid fa-check"></i> 10,000 tareas/mes</li>
+              <li><i class="fa-solid fa-check"></i> 300+ integraciones</li>
+              <li><i class="fa-solid fa-check"></i> IA generativa</li>
+              <li><i class="fa-solid fa-check"></i> 5 miembros del equipo</li>
+              <li><i class="fa-solid fa-check"></i> Soporte prioritario</li>
+              <li><i class="fa-solid fa-check"></i> Analiticas avanzadas</li>
+            </ul>
+          </div>
+
+          <div class="pricing-card reveal reveal-delay-2">
+            <h3 class="font-heading font-semibold text-lg mb-2">Enterprise</h3>
+            <p class="text-sm mb-6" style="color:var(--muted);">Para organizaciones a gran escala.</p>
+            <div class="mb-6">
+              <span class="price-value" data-monthly="99" data-annual="79">$99</span>
+              <span class="price-period">/mes</span>
+            </div>
+            <button class="btn-secondary w-full justify-center mb-8" onclick="showToast('Un especialista te contactara en 24h...')">Contactar ventas</button>
+            <ul class="check-list space-y-1">
+              <li><i class="fa-solid fa-check"></i> Todo en Pro</li>
+              <li><i class="fa-solid fa-check"></i> Tareas ilimitadas</li>
+              <li><i class="fa-solid fa-check"></i> Miembros ilimitados</li>
+              <li><i class="fa-solid fa-check"></i> SSO / SAML</li>
+              <li><i class="fa-solid fa-check"></i> SLA garantizado 99.99%</li>
+              <li><i class="fa-solid fa-check"></i> Manager dedicado</li>
+              <li><i class="fa-solid fa-check"></i> API personalizada</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIOS -->
+    <section id="testimonials" class="py-24 lg:py-32 relative" style="background:var(--surface);">
+      <div class="grid-bg" style="opacity:0.4;"></div>
+      <div class="max-w-7xl mx-auto px-6 relative z-10">
+        <div class="text-center mb-16">
+          <span class="section-label reveal">Opiniones</span>
+          <h2 class="font-heading font-bold text-3xl sm:text-4xl lg:text-5xl mt-4 mb-5 reveal reveal-delay-1">
+            Lo que dicen nuestros usuarios
+          </h2>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="testimonial-card reveal">
+            <div class="stars mb-4">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p class="text-sm leading-relaxed mb-6" style="color:rgba(232,232,240,0.85);">"Pasamos de pasar 15 horas semanales en tareas manuales a menos de 2. Nexus cambio por completo nuestra operacion."</p>
+            <div class="flex items-center gap-3">
+              <div class="avatar-fallback" data-initial="LM" data-src="https://picsum.photos/seed/nexus-u1/48/48.jpg">LM</div>
+              <div>
+                <p class="font-heading font-semibold text-sm">Laura Mendez</p>
+                <p class="text-xs" style="color:var(--muted);">COO, TechFlow</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card reveal reveal-delay-1">
+            <div class="stars mb-4">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p class="text-sm leading-relaxed mb-6" style="color:rgba(232,232,240,0.85);">"La IA integrada es una pasada. Clasifica leads automaticamente y los asigna al equipo correcto sin intervencion humana."</p>
+            <div class="flex items-center gap-3">
+              <div class="avatar-fallback" data-initial="MR" data-src="https://picsum.photos/seed/nexus-u2/48/48.jpg">MR</div>
+              <div>
+                <p class="font-heading font-semibold text-sm">Marcos Ruiz</p>
+                <p class="text-xs" style="color:var(--muted);">Head of Sales, DataPulse</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card reveal reveal-delay-2">
+            <div class="stars mb-4">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+            </div>
+            <p class="text-sm leading-relaxed mb-6" style="color:rgba(232,232,240,0.85);">"Probamos Zapier, Make y otras herramientas. Nexus gana por goleada en facilidad de uso y en el soporte al cliente."</p>
+            <div class="flex items-center gap-3">
+              <div class="avatar-fallback" data-initial="AT" data-src="https://picsum.photos/seed/nexus-u3/48/48.jpg">AT</div>
+              <div>
+                <p class="font-heading font-semibold text-sm">Ana Torres</p>
+                <p class="text-xs" style="color:var(--muted);">Founder, ScaleLab</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card reveal">
+            <div class="stars mb-4">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p class="text-sm leading-relaxed mb-6" style="color:rgba(232,232,240,0.85);">"Nuestra tasa de error en procesos de onboarding paso del 8% al 0.3%. El ROI se pago en la primera semana."</p>
+            <div class="flex items-center gap-3">
+              <div class="avatar-fallback" data-initial="DV" data-src="https://picsum.photos/seed/nexus-u4/48/48.jpg">DV</div>
+              <div>
+                <p class="font-heading font-semibold text-sm">Daniel Vega</p>
+                <p class="text-xs" style="color:var(--muted);">CTO, Bankify</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card reveal reveal-delay-1">
+            <div class="stars mb-4">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p class="text-sm leading-relaxed mb-6" style="color:rgba(232,232,240,0.85);">"Como freelance, el plan gratuito me sobra. Pero cuando crezca, ya se que el upgrade sera igual de facil."</p>
+            <div class="flex items-center gap-3">
+              <div class="avatar-fallback" data-initial="CJ" data-src="https://picsum.photos/seed/nexus-u5/48/48.jpg">CJ</div>
+              <div>
+                <p class="font-heading font-semibold text-sm">Clara Jimenez</p>
+                <p class="text-xs" style="color:var(--muted);">Disenadora independiente</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card reveal reveal-delay-2">
+            <div class="stars mb-4">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p class="text-sm leading-relaxed mb-6" style="color:rgba(232,232,240,0.85);">"El compliance de seguridad fue clave para nosotros. Nexus cumple con todos los requisitos que nos exigian los auditores."</p>
+            <div class="flex items-center gap-3">
+              <div class="avatar-fallback" data-initial="RS" data-src="https://picsum.photos/seed/nexus-u6/48/48.jpg">RS</div>
+              <div>
+                <p class="font-heading font-semibold text-sm">Roberto Sanz</p>
+                <p class="text-xs" style="color:var(--muted);">CISO, MedGroup</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="py-24 lg:py-32">
+      <div class="max-w-3xl mx-auto px-6">
+        <div class="text-center mb-16">
+          <span class="section-label reveal">Preguntas frecuentes</span>
+          <h2 class="font-heading font-bold text-3xl sm:text-4xl lg:text-5xl mt-4 reveal reveal-delay-1">
+            Resolvemos tus dudas
+          </h2>
+        </div>
+
+        <div class="reveal reveal-delay-2">
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">
+              ¿Necesito saber programar para usar Nexus?
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="faq-answer">
+              No. Nexus esta disenado para ser 100% visual. Arrastra nodos, conectalos y configura parametros con formularios simples. Si sabes codigo, tambien puedes usar JavaScript personalizado en nodos especiales, pero nunca es obligatorio.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">
+              ¿Que pasa si supero el limite de tareas de mi plan?
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="faq-answer">
+              Te notificaremos cuando estes al 80% de tu limite. Si lo superas, los flujos no se detienen: continuaran ejecutandose y recibiras un aviso para actualizar tu plan en los proximos 7 dias sin interrupcion.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">
+              ¿Mis datos estan seguros?
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="faq-answer">
+              Absolutamente. Todos los datos se encriptan en transito (TLS 1.3) y en reposo (AES-256). Somos SOC 2 Type II certificados, cumplimos con GDPR y ofrecemos SSO/SAML en planes Enterprise. Tus datos nunca se usan para entrenar modelos de IA.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">
+              ¿Puedo cancelar en cualquier momento?
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="faq-answer">
+              Si, puedes cancelar tu suscripcion cuando quieras desde tu panel de ajustes. No hay penalizaciones ni compromisos a largo plazo. Seguiras teniendo acceso hasta el final de tu periodo de facturacion actual.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">
+              ¿Ofrecen migracion desde otras plataformas?
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="faq-answer">
+              Si. Tenemos un asistente de migracion que importa flujos desde Zapier, Make (Integromat) y n8n automaticamente. En planes Pro y Enterprise, un especialista te acompana en el proceso sin coste adicional.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">
+              ¿La IA generativa tiene coste adicional?
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="faq-answer">
+              Los planes Pro y Enterprise incluyen una cuota mensual de operaciones de IA (5,000 en Pro, ilimitadas en Enterprise). Si necesitas mas en Pro, puedes comprar paquetes adicionales desde tu dashboard.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA FINAL -->
+    <section class="cta-section py-24 lg:py-32" style="background:var(--surface);">
+      <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
+        <h2 class="font-heading font-bold text-3xl sm:text-4xl lg:text-5xl mb-6 reveal">
+          Empieza a automatizar<br><span class="text-gradient">en menos de 2 minutos</span>
+        </h2>
+        <p class="text-lg max-w-xl mx-auto mb-10 reveal reveal-delay-1" style="color:var(--muted);">
+          Miles de equipos ya ahorran horas cada semana. Unete a ellos y transforma la forma en que trabajas.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 reveal reveal-delay-2">
+          <button class="btn-primary text-lg" onclick="showToast('Vamos! Creando tu workspace gratuito...')">
+            Crear cuenta gratis
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+          <button class="btn-secondary text-lg" onclick="showToast('Abriendo calendario para agendar una demo...')">
+            Agendar demo
+          </button>
+        </div>
+        <p class="text-sm mt-6 reveal reveal-delay-3" style="color:var(--muted);">14 dias gratis en Pro &middot; Sin tarjeta de credito</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="py-16" style="border-top:1px solid var(--border);">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-10 mb-14">
+        <div class="lg:col-span-2">
+          <a href="#hero" class="flex items-center gap-2 no-underline mb-4" style="color:var(--fg);">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:var(--accent);">
+              <i class="fa-solid fa-bolt text-white text-xs"></i>
+            </div>
+            <span class="font-heading font-bold text-lg tracking-tight">Nexus</span>
+          </a>
+          <p class="text-sm leading-relaxed max-w-xs mb-5" style="color:var(--muted);">
+            La plataforma de automatizacion que conecta tus herramientas y libera el potencial de tu equipo.
+          </p>
+          <div class="flex gap-4">
+            <a href="javascript:void(0)" class="transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+            <a href="javascript:void(0)" class="transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="javascript:void(0)" class="transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+            <a href="javascript:void(0)" class="transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-heading font-semibold text-sm mb-4">Producto</h4>
+          <ul class="space-y-3 text-sm" style="color:var(--muted); list-style:none;">
+            <li><a href="#features" class="no-underline transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Funciones</a></li>
+            <li><a href="#pricing" class="no-underline transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Precios</a></li>
+            <li><a href="javascript:void(0)" class="no-underline transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Integraciones</a></li>
+            <li><a href="javascript:void(0)" class="no-underline transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Changelog</a></li>
+            <li><a href="javascript:void(0)" class="no-underline transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Roadmap</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-heading font-semibold text-sm mb-4">Recursos</h4>
+          <ul class="space-y-3 text-sm" style="color:var(--muted); list-style:none;">
+            <li><a href="javascript:void(0)" class="no-underline transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Documentacion</a></li>
+            <li><a href="javascript:void(0)" class="no-underline transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Blog</a></li>
+            <li><a href="javascript:void(0)" class="no-underline transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Tutoriales</a></li>
+            <li><a href="javascript:void(0)" class="no-underline transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Comunidad</a></li>
+            <li><a href="javascript:void(0)" class="no-underline transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">API Reference</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-heading font-semibold text-sm mb-4">Empresa</h4>
+          <ul class="space-y-3 text-sm" style="color:var(--muted); list-style:none;">
+            <li><a href="javascript:void(0)" class="no-underline transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Sobre nosotros</a></li>
+            <li><a href="javascript:void(0)" class="no-underline transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Carreras</a></li>
+            <li><a href="javascript:void(0)" class="no-underline transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Contacto</a></li>
+            <li><a href="javascript:void(0)" class="no-underline transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Privacidad</a></li>
+            <li><a href="javascript:void(0)" class="no-underline transition-colors" style="color:var(--muted);" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--muted)'">Terminos</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-center gap-4" style="border-top:1px solid var(--border);">
+        <p class="text-sm" style="color:var(--muted);">&copy; 2025 Nexus. Todos los derechos reservados.</p>
+        <p class="text-xs" style="color:var(--muted);">Hecho con <i class="fa-solid fa-heart text-xs" style="color:var(--accent);"></i> para equipos productivos</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="alert" aria-live="polite">
+    <i class="fa-solid fa-circle-check" style="color:var(--teal);"></i>
+    <span id="toast-message"></span>
+  </div>
+
+  <script>
+    /* ========================================
+       PARTÍCULAS INTERACTIVAS DEL HERO
+       ======================================== */
+    (function initParticles() {
+      var canvas = document.getElementById('particles-canvas');
+      var ctx = canvas.getContext('2d');
+      var particles = [];
+      var mouse = { x: -1000, y: -1000 };
+      var animId;
+      var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      function resize() {
+        var hero = document.getElementById('hero');
+        canvas.width = hero.offsetWidth;
+        canvas.height = hero.offsetHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      document.getElementById('hero').addEventListener('mousemove', function(e) {
+        var rect = canvas.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+      });
+      document.getElementById('hero').addEventListener('mouseleave', function() {
+        mouse.x = -1000;
+        mouse.y = -1000;
+      });
+
+      var PARTICLE_COUNT = 55;
+      for (var i = 0; i < PARTICLE_COUNT; i++) {
+        particles.push({
+          x: Math.random() * (canvas.width || 800),
+          y: Math.random() * (canvas.height || 600),
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: (Math.random() - 0.5) * 0.4,
+          r: Math.random() * 2 + 0.5,
+          alpha: Math.random() * 0.4 + 0.1
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Conexiones entre partículas
+        for (var i = 0; i < particles.length; i++) {
+          for (var j = i + 1; j < particles.length; j++) {
+            var dx = particles[i].x - particles[j].x;
+            var dy = particles[i].y - particles[j].y;
+            var dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 130) {
+              var lineAlpha = (1 - dist / 130) * 0.12;
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.strokeStyle = 'rgba(255,107,53,' + lineAlpha + ')';
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Actualizar y dibujar partículas
+        for (var k = 0; k < particles.length; k++) {
+          var p = particles[k];
+
+          // Atracción suave al ratón
+          var mdx = mouse.x - p.x;
+          var mdy = mouse.y - p.y;
+          var mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+          if (mdist < 170 && mdist > 0) {
+            var force = (170 - mdist) / 170 * 0.015;
+            p.vx += (mdx / mdist) * force;
+            p.vy += (mdy / mdist) * force;
+          }
+
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.99;
+          p.vy *= 0.99;
+
+          // Rebote
+          if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+          if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+          p.x = Math.max(0, Math.min(canvas.width, p.x));
+          p.y = Math.max(0, Math.min(canvas.height, p.y));
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(0.1, p.r), 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,107,53,' + p.alpha + ')';
+          ctx.fill();
+        }
+
+        animId = requestAnimationFrame(draw);
+      }
+
+      if (!prefersReducedMotion.matches) {
+        draw();
+      }
+      prefersReducedMotion.addEventListener('change', function(e) {
+        if (e.matches) {
+          cancelAnimationFrame(animId);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        } else {
+          draw();
+        }
+      });
+    })();
+
+    /* ========================================
+       SCROLL REVEAL (IntersectionObserver)
+       ======================================== */
+    (function initReveal() {
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+      document.querySelectorAll('.reveal').forEach(function(el) {
+        observer.observe(el);
+      });
+    })();
+
+    /* ========================================
+       BARRAS DEL DASHBOARD MOCKUP
+       ======================================== */
+    (function initBars() {
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.querySelectorAll('.mini-bar').forEach(function(bar) {
+              var w = bar.getAttribute('data-width');
+              bar.style.width = w + '%';
+            });
+          }
+        });
+      }, { threshold: 0.25 });
+
+      var mockup = document.querySelector('.dashboard-mockup');
+      if (mockup) observer.observe(mockup);
+    })();
+
+    /* ========================================
+       AVATARES CON FALLBACK (carga img con JS)
+       ======================================== */
+    (function initAvatars() {
+      document.querySelectorAll('.avatar-fallback').forEach(function(el) {
+        var src = el.getAttribute('data-src');
+        if (!src) return;
+        var img = new Image();
+        img.onload = function() {
+          el.textContent = '';
+          el.style.backgroundImage = 'url(' + src + ')';
+          el.style.backgroundSize = 'cover';
+          el.style.backgroundPosition = 'center';
+        };
+        img.onerror = function() {
+          // Si la imagen falla, se queda el fallback con iniciales
+        };
+        img.src = src;
+      });
+    })();
+
+    /* ========================================
+       MENÚ MÓVIL
+       ======================================== */
+    var menuToggle = document.getElementById('menu-toggle');
+    var menuClose = document.getElementById('menu-close');
+    var mobileMenu = document.getElementById('mobile-menu');
+
+    function openMobileMenu() {
+      mobileMenu.classList.add('open');
+      menuToggle.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMobileMenu() {
+      mobileMenu.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+
+    menuToggle.addEventListener('click', openMobileMenu);
+    menuClose.addEventListener('click', closeMobileMenu);
+
+    document.querySelectorAll('.mobile-link').forEach(function(link) {
+      link.addEventListener('click', closeMobileMenu);
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && mobileMenu.classList.contains('open')) {
+        closeMobileMenu();
+      }
+    });
+
+    /* ========================================
+       TOGGLE DE FACTURACIÓN
+       ======================================== */
+    var billingToggle = document.getElementById('billing-toggle');
+    var labelMonthly = document.getElementById('label-monthly');
+    var labelAnnual = document.getElementById('label-annual');
+    var isAnnual = false;
+
+    function updatePrices() {
+      document.querySelectorAll('.price-value').forEach(function(el) {
+        var monthly = el.getAttribute('data-monthly');
+        var annual = el.getAttribute('data-annual');
+        el.style.opacity = '0.4';
+        setTimeout(function() {
+          el.textContent = '$' + (isAnnual ? annual : monthly);
+          el.style.opacity = '1';
+        }, 150);
+      });
+    }
+
+    billingToggle.addEventListener('click', function() {
+      isAnnual = !isAnnual;
+      billingToggle.classList.toggle('active', isAnnual);
+      billingToggle.setAttribute('aria-checked', isAnnual ? 'true' : 'false');
+      labelMonthly.style.color = isAnnual ? 'var(--muted)' : 'var(--fg)';
+      labelAnnual.style.color = isAnnual ? 'var(--fg)' : 'var(--muted)';
+      updatePrices();
+    });
+
+    billingToggle.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        billingToggle.click();
+      }
+    });
+
+    /* ========================================
+       FAQ ACCORDION
+       ======================================== */
+    document.querySelectorAll('.faq-question').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var item = btn.parentElement;
+        var isOpen = item.classList.contains('open');
+
+        // Cerrar todos
+        document.querySelectorAll('.faq-item').forEach(function(fi) {
+          fi.classList.remove('open');
+          fi.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+        });
+
+        // Abrir el clickeado si no estaba abierto
+        if (!isOpen) {
+          item.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+
+    /* ========================================
+       TOAST
+       ======================================== */
+    var toastTimeout;
+    function showToast(message) {
+      var toast = document.getElementById('toast');
+      var toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(function() {
+        toast.classList.remove('show');
+      }, 3500);
+    }
+
+    /* ========================================
+       NAVBAR OPACIDAD AL SCROLL
+       ======================================== */
+    (function initNavScroll() {
+      var nav = document.querySelector('nav');
+      var scrolled = false;
+      window.addEventListener('scroll', function() {
+        var shouldScroll = window.scrollY > 50;
+        if (shouldScroll !== scrolled) {
+          scrolled = shouldScroll;
+          nav.style.background = scrolled ? 'rgba(8, 8, 13, 0.92)' : 'rgba(8, 8, 13, 0.7)';
+          nav.style.borderBottomColor = scrolled ? 'rgba(37, 37, 58, 0.8)' : 'rgba(37, 37, 58, 0.5)';
+        }
+      });
+    })();
+
+    /* ========================================
+       PREVENIR SCROLL CON LINKS #
+       (ya cambiados a javascript:void(0))
+       ======================================== */
+    document.querySelectorAll('a[href="javascript:void(0)"]').forEach(function(a) {
+      a.addEventListener('click', function(e) {
+        e.preventDefault();
+      });
+    });
+  </script>
+</body>
+</html>
